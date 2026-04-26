@@ -1,0 +1,40 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <a href="/" class="brand">JobTrack</a>
+    <h1>Welcome back</h1>
+    <div id="error-msg" class="error-msg hidden"></div>
+    <form id="login-form" class="auth-form">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required autocomplete="username" />
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password" />
+      <button type="submit" class="btn btn-primary btn-full">Log In</button>
+    </form>
+    <p class="auth-switch">Don't have an account? <a href="/signup">Sign up free</a></p>
+  </div>
+</div>
+
+<script>
+  document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var errorEl = document.getElementById('error-msg');
+    errorEl.classList.add('hidden');
+
+    var res = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value,
+        password: document.getElementById('password').value,
+      }),
+    });
+
+    var data = await res.json();
+    if (!res.ok) {
+      errorEl.textContent = data.error;
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    window.location.href = data.redirect;
+  });
+</script>
